@@ -57,6 +57,21 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
+    void handleResourceNotFoundReturnsNotFoundErrorResponse() {
+        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/items/999");
+        ResponseEntity<ErrorResponse> response = handler.handleApiException(
+                new ResourceNotFoundException("Resource not found"), request
+        );
+
+        assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+        assertNotNull(response.getBody());
+        assertEquals(404, response.getBody().getStatus());
+        assertEquals("Not Found", response.getBody().getError());
+        assertEquals("Resource not found", response.getBody().getMessage());
+        assertEquals("/api/items/999", response.getBody().getPath());
+    }
+
+    @Test
     void handleUnexpectedErrorReturnsInternalServerError() {
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/test");
         ResponseEntity<ErrorResponse> response =
