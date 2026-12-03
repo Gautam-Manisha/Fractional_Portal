@@ -1,0 +1,30 @@
+# Environment variables (never commit real secrets)
+.env
+.env.*
+!.env.example
+
+# Maven
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+
+# IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+
+# Eclipse / VS Code
+.classpath
+.project
+.settings/
+.vscode/
+
+# OS & Logs
+.DS_Store
+Thumbs.db
+*.log
