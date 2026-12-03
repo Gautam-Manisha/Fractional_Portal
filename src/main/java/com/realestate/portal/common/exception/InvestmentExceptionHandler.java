@@ -2,6 +2,9 @@ package com.realestate.portal.common.exception;
 
 import com.realestate.portal.holding.controller.PortfolioController;
 import com.realestate.portal.investment.controller.InvestmentController;
+import com.realestate.portal.ledger.controller.LedgerController;
+import com.realestate.portal.sale.controller.SaleController;
+import com.realestate.portal.wallet.controller.WalletController;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
 import org.springframework.core.Ordered;
@@ -23,10 +26,16 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Exception handler scoped to Member 3 Investment and Portfolio controllers so it integrates
+ * Exception handler scoped to Member 3 and Member 4 financial controllers so it integrates
  * cleanly alongside Member 1's GlobalExceptionHandler without bean/handler collisions.
  */
-@RestControllerAdvice(assignableTypes = {InvestmentController.class, PortfolioController.class})
+@RestControllerAdvice(assignableTypes = {
+        InvestmentController.class,
+        PortfolioController.class,
+        WalletController.class,
+        LedgerController.class,
+        SaleController.class
+})
 @Order(Ordered.HIGHEST_PRECEDENCE)
 public class InvestmentExceptionHandler {
 
