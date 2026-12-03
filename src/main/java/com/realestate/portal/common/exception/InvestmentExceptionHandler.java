@@ -1,7 +1,11 @@
 package com.realestate.portal.common.exception;
 
+import com.realestate.portal.holding.controller.PortfolioController;
+import com.realestate.portal.investment.controller.InvestmentController;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -19,10 +23,12 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Global exception handler translating domain and validation exceptions into structured JSON responses.
+ * Exception handler scoped to Member 3 Investment and Portfolio controllers so it integrates
+ * cleanly alongside Member 1's GlobalExceptionHandler without bean/handler collisions.
  */
-@RestControllerAdvice
-public class GlobalExceptionHandler {
+@RestControllerAdvice(assignableTypes = {InvestmentController.class, PortfolioController.class})
+@Order(Ordered.HIGHEST_PRECEDENCE)
+public class InvestmentExceptionHandler {
 
     @ExceptionHandler(PortalException.class)
     public ResponseEntity<ApiErrorResponse> handlePortalException(PortalException ex, HttpServletRequest request) {

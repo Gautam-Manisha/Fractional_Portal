@@ -92,7 +92,7 @@ class InvestmentTransactionRollbackTest {
         propertyRepository.deleteAll();
         userRepository.deleteAll();
 
-        investor = userRepository.save(new User("rollback@example.com", "hash", "Rollback Investor", Role.INVESTOR));
+        investor = userRepository.save(new User("Rollback Investor", "rollback@example.com", "hash", Role.INVESTOR));
         property = propertyRepository.save(new Property(
                 "Rollback Plaza", "Pune", 100L, 20L, new BigDecimal("1000.00"), PropertyStatus.APPROVED));
 

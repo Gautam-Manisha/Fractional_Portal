@@ -1,7 +1,7 @@
 package com.realestate.portal.user.entity;
 
 /**
- * Baseline user role enum for Member 1 integration.
+ * Roles supported in the Fractional Real Estate Investment Portal.
  */
 public enum Role {
     INVESTOR,

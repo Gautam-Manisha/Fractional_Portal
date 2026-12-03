@@ -7,14 +7,13 @@ Owned exclusively by Member 3:
 - `com.realestate.portal.holding.*`: `Holding`, `HoldingRepository`, `HoldingService`, `OwnershipCalculationService`, `PortfolioController`, DTOs
 - `src/main/resources/db/migration/V2__investment_holding_tables.sql`
 
-### Baseline Integration Contracts Included
-Because `develop` did not yet contain Member 1 (`auth/user/security`) or Member 2 (`property`) code at creation time, minimal baseline contracts were added so the Maven project compiles and passes full JPA/Web/Concurrency tests:
-- `com.realestate.portal.user.*` (`User`, `Role`, `UserRepository`) — Member 1 owns the production implementation
-- `com.realestate.portal.security.*` (`SecurityConfig`, `AuthenticatedInvestorPrincipal`, `CurrentInvestorProvider`) — Member 1 owns JWT/auth filters
-- `com.realestate.portal.property.*` (`Property`, `PropertyStatus`, `PropertyRepository`) — Member 2 owns Property CRUD & lifecycle (`PropertyRepository#findByIdForUpdate` with `@Lock(LockModeType.PESSIMISTIC_WRITE)` MUST remain available for Member 3)
-- `com.realestate.portal.common.exception.*` — shared exception hierarchy & `@RestControllerAdvice`
+### Integration with Member 1 (`ravi`) & Contracts for Members 2 and 4
+Integrated directly onto Member 1's backend foundation (`PortalApplication`, `pom.xml` on Spring Boot `3.5.5`, `User`, `Role`, `UserRepository`, `config/SecurityConfig`, `exception/GlobalExceptionHandler`, `application.yml`):
+- `com.realestate.portal.security.*` (`AuthenticatedInvestorPrincipal`, `CurrentInvestorProvider`) — bridges Member 1's auth principal / `UserRepository` with Member 3 services
+- `com.realestate.portal.common.exception.InvestmentExceptionHandler` — scoped exclusively to `InvestmentController` and `PortfolioController` so Member 1's `GlobalExceptionHandler` remains untouched
+- `com.realestate.portal.property.*` (`Property`, `PropertyStatus`, `PropertyRepository`) — baseline contract for Member 2 (`PropertyRepository#findByIdForUpdate` with `@Lock(LockModeType.PESSIMISTIC_WRITE)` MUST remain available for Member 3)
 - `com.realestate.portal.wallet.service.WalletService` — **interface only** (Member 4 owns implementation; no production implementation is provided in `src/main`)
-- `src/main/resources/db/migration/V1__baseline_users_properties_tables.sql` — baseline schema placeholder for `users` and `properties`
+- `src/main/resources/db/migration/V2__investment_holding_tables.sql` — DDL script for `investments` and `holdings` tables alongside JPA entity constraints
 
 ---
 
@@ -87,4 +86,4 @@ Implemented once in `OwnershipCalculationService` using `BigDecimal` only (zero 
 ## 6. Integration Notes & Assumptions
 
 1. **Property `SOLD` state**: Completing a purchase that drops `availableUnits` to `0` keeps `Property.status` as `APPROVED` (and subsequent purchases fail with `InsufficientUnitsException`) rather than mutating status to `SOLD`, preserving `SOLD` for Member 4's full-property exit/sale workflow unless Member 2 explicitly introduces a `FULLY_FUNDED` state.
-2. **PostgreSQL vs Test H2**: Production uses PostgreSQL (`application.properties`) with Flyway enabled; automated tests (`src/test/resources/application.properties`) use H2 in `MODE=PostgreSQL` with `spring.jpa.hibernate.ddl-auto=validate` against the same Flyway migrations.
+2. **PostgreSQL vs Test H2**: Runtime (`application.yml`) uses PostgreSQL with `hibernate.ddl-auto: update`; automated tests use H2 in `MODE=PostgreSQL` (`create-drop`) so both Member 1 and Member 3 tests run standalone without external DB setup.

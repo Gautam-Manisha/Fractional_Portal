@@ -1,12 +1,11 @@
 package com.realestate.portal.user.repository;
 
 import com.realestate.portal.user.entity.User;
+import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-import java.util.Optional;
-
 /**
- * Baseline User repository contract for Member 1 integration.
+ * Spring Data JPA repository for {@link User} persistence operations.
  */
 public interface UserRepository extends JpaRepository<User, Long> {
 

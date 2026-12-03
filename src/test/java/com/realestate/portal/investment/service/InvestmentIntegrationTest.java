@@ -81,8 +81,8 @@ class InvestmentIntegrationTest {
         propertyRepository.deleteAll();
         userRepository.deleteAll();
 
-        investorA = userRepository.save(new User("investorA@example.com", "hash", "Investor A", Role.INVESTOR));
-        investorB = userRepository.save(new User("investorB@example.com", "hash", "Investor B", Role.INVESTOR));
+        investorA = userRepository.save(new User("Investor A", "investorA@example.com", "hash", Role.INVESTOR));
+        investorB = userRepository.save(new User("Investor B", "investorB@example.com", "hash", Role.INVESTOR));
     }
 
     @AfterEach
@@ -253,7 +253,7 @@ class InvestmentIntegrationTest {
         List<User> investors = new ArrayList<>();
         for (int i = 0; i < 5; i++) {
             investors.add(userRepository.save(new User(
-                    "contender" + i + "@example.com", "hash", "Contender " + i, Role.INVESTOR)));
+                    "Contender " + i, "contender" + i + "@example.com", "hash", Role.INVESTOR)));
         }
 
         ExecutorService executor = Executors.newFixedThreadPool(5);
