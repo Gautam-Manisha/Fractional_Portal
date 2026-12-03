@@ -5,14 +5,24 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.realestate.portal.config.SecurityConfig;
+import com.realestate.portal.security.JwtAuthenticationFilter;
+import com.realestate.portal.security.JwtService;
+import com.realestate.portal.security.SecurityErrorResponseWriter;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
 @WebMvcTest(HealthController.class)
-@Import(SecurityConfig.class)
+@Import({
+        SecurityConfig.class,
+        JwtAuthenticationFilter.class,
+        SecurityErrorResponseWriter.class,
+        JwtService.class
+})
+@ActiveProfiles("test")
 class HealthControllerTest {
 
     @Autowired
@@ -29,8 +39,13 @@ class HealthControllerTest {
     }
 
     @Test
-    void otherEndpointsRequireAuthentication() throws Exception {
+    void otherEndpointsRequireAuthenticationAndReturn401() throws Exception {
         mockMvc.perform(get("/api/unknown-protected-endpoint"))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.status").value(401))
+                .andExpect(jsonPath("$.error").value("Unauthorized"))
+                .andExpect(jsonPath("$.message").value("Authentication is required"))
+                .andExpect(jsonPath("$.path").value("/api/unknown-protected-endpoint"))
+                .andExpect(jsonPath("$.timestamp").exists());
     }
 }
